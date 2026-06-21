@@ -77,3 +77,44 @@ def test_auth_callback_creates_session(client, fake_store):
     assert r.status_code == 307
     assert r.headers["location"] == "/"
     assert "sid" in r.cookies  # session cookie set
+
+
+def test_me_returns_401_without_session(client):
+    r = client.get("/me")
+    assert r.status_code == 401
+
+
+def test_me_returns_identity_with_session(client, fake_store):
+    import asyncio
+    from datetime import datetime, timedelta, timezone
+    from app.models import GithubTokens, SessionData
+    now = datetime.now(timezone.utc)
+    sess = SessionData(
+        user_login="alice", user_id=1, roles=["developer"], scopes=["repo:read"],
+        tokens=GithubTokens(access_token="t", expires_at=now + timedelta(hours=8)),
+        created_at=now, expires_at=now + timedelta(hours=8),
+    )
+    sid = asyncio.run(fake_store.create(sess))
+
+    r = client.get("/me", cookies={"sid": sid})
+
+    assert r.status_code == 200
+    assert r.json() == {"login": "alice", "roles": ["developer"], "scopes": ["repo:read"]}
+
+
+def test_logout_clears_session_and_cookie(client, fake_store):
+    import asyncio
+    from datetime import datetime, timedelta, timezone
+    from app.models import GithubTokens, SessionData
+    now = datetime.now(timezone.utc)
+    sess = SessionData(
+        user_login="alice", user_id=1, roles=["developer"], scopes=["repo:read"],
+        tokens=GithubTokens(access_token="t", expires_at=now + timedelta(hours=8)),
+        created_at=now, expires_at=now + timedelta(hours=8),
+    )
+    sid = asyncio.run(fake_store.create(sess))
+
+    r = client.post("/logout", cookies={"sid": sid})
+
+    assert r.status_code == 200
+    assert asyncio.run(fake_store.get(sid)) is None

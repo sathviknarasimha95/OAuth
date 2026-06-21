@@ -12,7 +12,7 @@ from ..auth.pkce import generate_pkce_pair
 from ..auth.role_mapping import map_teams_to_role
 from ..config import settings
 from ..deps import get_session_store
-from ..models import SessionData
+from ..models import Me, SessionData
 from ..redis_client import SessionStore
 
 router = APIRouter()
@@ -86,4 +86,24 @@ async def auth_callback(
         cookie_kwargs["secure"] = True
     resp.set_cookie(settings.session_cookie_name, sid, **cookie_kwargs)
     resp.delete_cookie("pkce_tmp")
+    return resp
+
+
+@router.get("/me", response_model=Me)
+async def me(request: Request, store: SessionStore = Depends(get_session_store)):
+    sid = request.cookies.get(settings.session_cookie_name)
+    if not sid:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "no session")
+    sess = await store.get(sid)
+    if sess is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "session expired")
+    return Me(login=sess.user_login, roles=sess.roles, scopes=sess.scopes)
+
+
+@router.post("/logout")
+async def logout(request: Request, store: SessionStore = Depends(get_session_store)):
+    sid = request.cookies.get(settings.session_cookie_name)
+    if sid:
+        await store.delete(sid)
+    resp = {"ok": True}
     return resp
