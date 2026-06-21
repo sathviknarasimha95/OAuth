@@ -15,6 +15,7 @@ from fastapi import FastAPI
 
 from app.config import settings
 from app.db import Database
+from app.routes.auth import router as auth_router
 
 db = Database(settings.postgres_dsn)
 
@@ -27,6 +28,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="GitHub Management Console — BFF", lifespan=lifespan)
+app.include_router(auth_router)
 
 
 @app.get("/healthz")
