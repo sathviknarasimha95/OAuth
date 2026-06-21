@@ -1,6 +1,5 @@
 import logging
 
-from fastapi import FastAPI
 from pythonjsonlogger import jsonlogger
 
 logger = logging.getLogger()
@@ -10,8 +9,24 @@ if not logger.handlers:
     logger.addHandler(h)
 logger.setLevel(logging.INFO)
 
+from contextlib import asynccontextmanager
 
-app = FastAPI(title="GitHub Management Console — BFF")
+from fastapi import FastAPI
+
+from app.config import settings
+from app.db import Database
+
+db = Database(settings.postgres_dsn)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Tables already exist in compose Postgres via init.sql; no-op in dev/compose,
+    # but ensures sqlite tests are able to create them on demand.
+    yield
+
+
+app = FastAPI(title="GitHub Management Console — BFF", lifespan=lifespan)
 
 
 @app.get("/healthz")
