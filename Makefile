@@ -4,6 +4,8 @@ keys:
 	bash infra/scripts/gen-jwt-keys.sh
 
 up:
+	@mkdir -p infra/secrets
+	@touch infra/secrets/github-app.env infra/secrets/github-app-private-key.pem
 	docker compose -f infra/docker-compose.yml up -d --build
 
 down:
