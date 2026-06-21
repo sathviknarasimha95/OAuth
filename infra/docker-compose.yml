@@ -31,6 +31,28 @@ services:
       timeout: 3s
       retries: 10
 
+  bff:
+    build:
+      context: ..
+      dockerfile: services/bff/Dockerfile
+    environment:
+      BFF_ENV: dev
+      BFF_REDIS_URL: redis://redis:6379/0
+      BFF_POSTGRES_DSN: postgresql+asyncpg://console:console@postgres:5432/console
+    env_file:
+      - secrets/github-app.env   # may not exist yet; create empty file if so
+    volumes:
+      - ../services/bff/app:/app/app:ro
+      - ./secrets/bff-jwt:/run/secrets/bff-jwt:ro
+      - ./secrets/github-app-private-key.pem:/run/secrets/github-app/private-key.pem:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
 volumes:
   postgres-data:
   redis-data:
