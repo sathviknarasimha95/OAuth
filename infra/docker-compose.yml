@@ -53,6 +53,21 @@ services:
       redis:
         condition: service_healthy
 
+  repo-service:
+    build:
+      context: ..
+      dockerfile: services/repo/Dockerfile
+    environment:
+      REPO_BFF_URL: http://bff:8080
+      REPO_JWKS_URL: http://bff:8080/.well-known/jwks.json
+      REPO_TARGET_ORG: ${TARGET_ORG:-acme}
+    volumes:
+      - ../services/repo/app:/app/app:ro
+    ports:
+      - "8081:8081"
+    depends_on:
+      - bff
+
 volumes:
   postgres-data:
   redis-data:
