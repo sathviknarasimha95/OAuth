@@ -21,6 +21,7 @@ from app.deps import get_session_store
 from app.routes.auth import router as auth_router
 from app.routes.internal import router as internal_router
 from app.routes.jwks import router as jwks_router
+from app.routes.proxy import router as proxy_router
 from app.tasks.refresh_user_tokens import refresh_loop
 
 db = Database(settings.postgres_dsn)
@@ -52,6 +53,7 @@ app = FastAPI(title="GitHub Management Console — BFF", lifespan=lifespan)
 app.include_router(auth_router)
 app.include_router(jwks_router)
 app.include_router(internal_router)
+app.include_router(proxy_router)
 
 
 @app.get("/healthz")
