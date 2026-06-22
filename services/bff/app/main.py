@@ -1,3 +1,4 @@
+import asyncio
 import logging
 
 from pythonjsonlogger import jsonlogger
@@ -13,20 +14,38 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.auth.github_oauth import GitHubOAuthClient
 from app.config import settings
 from app.db import Database
+from app.deps import get_session_store
 from app.routes.auth import router as auth_router
 from app.routes.internal import router as internal_router
 from app.routes.jwks import router as jwks_router
+from app.tasks.refresh_user_tokens import refresh_loop
 
 db = Database(settings.postgres_dsn)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Tables already exist in compose Postgres via init.sql; no-op in dev/compose,
-    # but ensures sqlite tests are able to create them on demand.
-    yield
+    # Skip background refresh in tests — Redis URL points at compose hostname
+    # unreachable from host pytest, and tests override session store per-fixture.
+    if settings.env == "test":
+        yield
+        return
+
+    task = asyncio.create_task(refresh_loop(
+        get_session_store(),
+        GitHubOAuthClient(client_id=settings.github_client_id, client_secret=settings.github_client_secret),
+    ))
+    try:
+        yield
+    finally:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
 
 
 app = FastAPI(title="GitHub Management Console — BFF", lifespan=lifespan)

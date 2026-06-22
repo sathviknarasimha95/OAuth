@@ -8,6 +8,9 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 # Tell SQLAlchemy to use an in-memory sqlite for unit tests; the real Postgres
 # DSN is only used in compose.
 os.environ.setdefault("BFF_POSTGRES_DSN", "sqlite+aiosqlite:///:memory:")
+# Mark env=test so app.main lifespan skips the background user-token refresh loop
+# (Redis URL in settings points at the compose hostname, unreachable from host pytest).
+os.environ.setdefault("BFF_ENV", "test")
 
 
 def _seed_keys() -> Path:
