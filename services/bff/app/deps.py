@@ -3,6 +3,8 @@ from __future__ import annotations
 import redis.asyncio as aioredis
 from fastapi import Request
 
+from .auth.app_jwt import AppJwtSigner
+from .auth.installation_token import InstallationTokenStore
 from .auth.internal_jwt import InternalJwtMinter
 from .config import settings
 from .redis_client import SessionStore
@@ -11,6 +13,7 @@ from .redis_client import SessionStore
 _redis: aioredis.Redis | None = None
 _store: SessionStore | None = None
 _minter: InternalJwtMinter | None = None
+_inst_store: InstallationTokenStore | None = None
 
 
 def get_session_store() -> SessionStore:
@@ -39,3 +42,20 @@ def get_jwt_minter() -> InternalJwtMinter:
             kid_path=settings.internal_jwt_kid_path,
         )
     return _minter
+
+
+def get_installation_token_store() -> InstallationTokenStore:
+    global _inst_store, _redis
+    if _inst_store is None:
+        if _redis is None:
+            _redis = aioredis.from_url(settings.redis_url, decode_responses=False)
+        signer = AppJwtSigner(
+            app_id=settings.github_app_id,
+            private_key_path=settings.github_app_private_key_path,
+        )
+        _inst_store = InstallationTokenStore(
+            redis=_redis,
+            signer=signer,
+            installation_id=settings.github_installation_id,
+        )
+    return _inst_store
