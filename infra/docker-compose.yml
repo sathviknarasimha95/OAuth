@@ -83,6 +83,21 @@ services:
     depends_on:
       - bff
 
+  access-service:
+    build:
+      context: ..
+      dockerfile: services/access/Dockerfile
+    environment:
+      ACCESS_BFF_URL: http://bff:8080
+      ACCESS_JWKS_URL: http://bff:8080/.well-known/jwks.json
+      ACCESS_TARGET_ORG: ${TARGET_ORG:-acme}
+    volumes:
+      - ../services/access/app:/app/app:ro
+    ports:
+      - "8083:8083"
+    depends_on:
+      - bff
+
 volumes:
   postgres-data:
   redis-data:
