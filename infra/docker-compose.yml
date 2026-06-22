@@ -68,6 +68,21 @@ services:
     depends_on:
       - bff
 
+  build-service:
+    build:
+      context: ..
+      dockerfile: services/build/Dockerfile
+    environment:
+      BUILD_BFF_URL: http://bff:8080
+      BUILD_JWKS_URL: http://bff:8080/.well-known/jwks.json
+      BUILD_TARGET_ORG: ${TARGET_ORG:-acme}
+    volumes:
+      - ../services/build/app:/app/app:ro
+    ports:
+      - "8082:8082"
+    depends_on:
+      - bff
+
 volumes:
   postgres-data:
   redis-data:
