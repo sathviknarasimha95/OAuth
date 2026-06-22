@@ -43,6 +43,7 @@ services:
       - secrets/github-app.env   # may not exist yet; create empty file if so
     volumes:
       - ../services/bff/app:/app/app:ro
+      - ../web:/app/web:ro
       - ./secrets/bff-jwt:/run/secrets/bff-jwt:ro
       - ./secrets/github-app-private-key.pem:/run/secrets/github-app/private-key.pem:ro
     ports:

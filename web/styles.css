@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+body { font-family: ui-sans-serif, system-ui, sans-serif; margin: 0; background: #f5f5f7; color: #222; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background: #111; color: #fff; }
+header h1 { margin: 0; font-size: 1.2rem; }
+#userbox { font-size: 0.9rem; }
+#userbox a { color: #fff; margin-left: 1rem; }
+nav { display: flex; gap: 1rem; padding: 0.5rem 2rem; background: #fff; border-bottom: 1px solid #ddd; }
+nav a { padding: 0.5rem 1rem; text-decoration: none; color: #333; border-radius: 4px; }
+nav a.active { background: #111; color: #fff; }
+main { padding: 1.5rem 2rem; }
+.card { background: #fff; padding: 1.25rem; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 1rem; }
+table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+.btn { display: inline-block; padding: 0.5rem 0.9rem; border-radius: 4px; text-decoration: none; cursor: pointer; border: 1px solid #ccc; background: #fff; }
+.btn.primary { background: #111; color: #fff; border-color: #111; }
+button { padding: 0.4rem 0.8rem; border-radius: 4px; border: 1px solid #aaa; background: #fff; cursor: pointer; }
+form { margin: 0.5rem 0; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+input { padding: 0.4rem 0.6rem; border: 1px solid #ccc; border-radius: 4px; }
+[hidden] { display: none !important; }

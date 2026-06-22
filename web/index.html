@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GitHub Management Console</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <h1>GitHub Management Console</h1>
+    <div id="userbox"></div>
+  </header>
+
+  <nav id="tabs" hidden>
+    <a href="#repos" data-tab="repos">Repos</a>
+    <a href="#builds" data-tab="builds">Builds</a>
+    <a href="#access" data-tab="access">Access</a>
+  </nav>
+
+  <main id="content"></main>
+
+  <template id="login-template">
+    <section class="card">
+      <h2>Sign in</h2>
+      <p>You need to sign in with GitHub to use this console.</p>
+      <a class="btn primary" href="/login">Sign in with GitHub</a>
+    </section>
+  </template>
+
+  <template id="repos-template">
+    <section class="card">
+      <h2>Repositories</h2>
+      <form id="new-repo" data-requires-scope="repo:write">
+        <input name="name" placeholder="new-repo-name" required>
+        <label><input type="checkbox" name="private" checked> Private</label>
+        <button type="submit">Create</button>
+      </form>
+      <table id="repos-table">
+        <thead><tr><th>Name</th><th>Visibility</th><th>Branch</th><th>Archived</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </template>
+
+  <template id="builds-template">
+    <section class="card">
+      <h2>Builds</h2>
+      <label>Repo ID: <input id="build-repo-id" type="number"></label>
+      <button id="load-builds">Load</button>
+      <h3>Workflows</h3>
+      <ul id="workflows"></ul>
+      <h3>Recent runs</h3>
+      <table id="runs-table">
+        <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Conclusion</th><th>Actor</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </template>
+
+  <template id="access-template">
+    <section class="card">
+      <h2>Access</h2>
+      <h3>Members</h3>
+      <ul id="members"></ul>
+      <h3>Teams</h3>
+      <ul id="teams"></ul>
+      <h3>Add user to team</h3>
+      <form id="add-member" data-requires-scope="access:write">
+        <input name="team_id" type="number" placeholder="Team ID" required>
+        <input name="username" placeholder="username" required>
+        <button type="submit">Add</button>
+      </form>
+    </section>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 
 from pythonjsonlogger import jsonlogger
 
@@ -13,6 +14,8 @@ logger.setLevel(logging.INFO)
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.auth.github_oauth import GitHubOAuthClient
 from app.config import settings
@@ -59,3 +62,15 @@ app.include_router(proxy_router)
 @app.get("/healthz")
 def healthz():
     return {"status": "ok"}
+
+
+# Serve the vanilla-JS UI when bundled (Docker mounts /app/web). The directory
+# is absent in the pytest environment, so we guard the mount to avoid breaking
+# the existing BFF unit tests.
+_WEB_DIR = "/app/web" if os.path.isdir("/app/web") else "web"
+if os.path.isdir(_WEB_DIR):
+    app.mount("/static", StaticFiles(directory=_WEB_DIR), name="static")
+
+    @app.get("/")
+    def root():
+        return FileResponse(f"{_WEB_DIR}/index.html")
